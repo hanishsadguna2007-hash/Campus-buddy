@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login – Campus Buddy AI</title>
+    <meta name="description" content="Sign in or create an account to access Campus Buddy AI.">
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ═══════════════════════════════════════════
+           DESIGN TOKENS — mirror of styles.css
+        ═══════════════════════════════════════════ */
+        :root {
+            --bg-dark: #131314;
+            --bg-panel: #1e1f20;
+            --bg-panel-hover: #282a2c;
+            --gold: #a8c7fa;
+            --gold-hover: #d3e3fd;
+            --text-primary: #e3e3e3;
+            --text-secondary: #c4c7c5;
+            --danger: #f28b82;
+            --danger-hover: #e27c73;
+            --success: #81c995;
+            --transition-fast: 0.15s ease-in-out;
+            --transition-smooth: 0.3s cubic-bezier(0.2, 0, 0, 1);
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: var(--gold);
+        }
+
+        /* ═══════════════════════════════════════════
+           BUTTON SYSTEM — same as styles.css
+        ═══════════════════════════════════════════ */
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition-smooth);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--gold);
+            color: #041e49;
+            box-shadow: none;
+        }
+
+        .btn-primary:hover {
+            background: var(--gold-hover);
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+        }
+
+        .btn-outline:hover {
+            background: rgba(212, 175, 55, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .w-full {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* ═══════════════════════════════════════════
+           TOP BAR — same as admin/login pattern
+        ═══════════════════════════════════════════ */
+        .top-bar {
+            height: 70px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid #222;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            backdrop-filter: blur(10px);
+            flex-shrink: 0;
+        }
+
+        .top-bar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .top-bar-brand i {
+            font-size: 1.8rem;
+            color: var(--gold);
+        }
+
+        .top-bar-brand h3 {
+            font-size: 1.2rem;
+            color: white;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+
+        .top-bar-links {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .top-bar-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: var(--transition-fast);
+        }
+
+        .top-bar-links a:hover {
+            color: var(--gold);
+        }
+
+        /* ═══════════════════════════════════════════
+           PAGE BODY
+        ═══════════════════════════════════════════ */
+        .page-body {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            background: var(--bg-dark);
+        }
+
+        /* ═══════════════════════════════════════════
+           LOGIN CONTAINER — same as styles.css
+        ═══════════════════════════════════════════ */
+        .login-container {
+            background: var(--bg-panel);
+            padding: 3rem;
+            border-radius: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            border: 1px solid #3c4043;
+            text-align: center;
+            max-width: 480px;
+            width: 100%;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .login-container .logo {
+            font-size: 3rem;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .login-container h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        .login-container .subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        /* ═══════════════════════════════════════════
+           TAB ROW
+        ═══════════════════════════════════════════ */
+        .tab-row {
+            display: flex;
+            background: #0e0e0e;
+            border: 1px solid #222;
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 1.8rem;
+            gap: 4px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 0.55rem;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            font-family: 'Outfit', sans-serif;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--gold), #b89623);
+            color: #111;
+            box-shadow: 0 4px 14px rgba(212, 175, 55, 0.3);
+        }
+
+        .tab-btn:not(.active):hover {
+            color: var(--text-primary);
+            background: #1a1a1a;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* ═══════════════════════════════════════════
+           FORM ELEMENTS — same as .account-login-form
+        ═══════════════════════════════════════════ */
+        .login-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #555;
+            font-size: 0.9rem;
+            pointer-events: none;
+            transition: color var(--transition-fast);
+        }
+
+        .input-wrap:focus-within .input-icon {
+            color: var(--gold);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 2.5rem;
+            border-radius: 12px;
+            border: 1px solid #3c4043;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: 'Outfit', sans-serif;
+            transition: border-color var(--transition-fast),
+                box-shadow var(--transition-fast);
+        }
+
+        .form-input::placeholder {
+            color: #555;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 2px rgba(168, 199, 250, 0.15);
+        }
+
+        .form-input.input-error {
+            border-color: var(--danger);
+        }
+
+        .pw-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #555;
+            cursor: pointer;
+            padding: 0;
+            font-size: 0.9rem;
+            transition: color var(--transition-fast);
+        }
+
+        .pw-toggle:hover {
+            color: var(--gold);
+        }
+
+        /* Password strength meter */
+        .pw-strength {
+            height: 4px;
+            border-radius: 4px;
+            margin-top: 6px;
+            background: #222;
+            overflow: hidden;
+        }
+
+        .pw-strength-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 4px;
+            transition: width 0.3s, background 0.3s;
+        }
+
+        .pw-hint {
+            font-size: 0.75rem;
+            margin-top: 4px;
+            text-align: left;
+            color: var(--text-secondary);
+        }
+
+        /* ═══════════════════════════════════════════
+           DIVIDER — same as styles.css
+        ═══════════════════════════════════════════ */
+        .divider {
+            position: relative;
+            color: #666;
+            margin: 1rem 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background: #444;
+        }
+
+        .divider::before {
+            left: 0;
+        }
+
+        .divider::after {
+            right: 0;
+        }
+
+        /* ═══════════════════════════════════════════
+           GOOGLE BUTTON
+        ═══════════════════════════════════════════ */
+        .btn-google {
+            width: 100%;
+            padding: 0.8rem 1.2rem;
+            background: #1a1a1a;
+            color: var(--text-primary);
+            font-size: 0.97rem;
+            font-weight: 500;
+            border: 1px solid #333;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .btn-google:hover {
+            background: #222;
+            border-color: #555;
+            transform: translateY(-1px);
+        }
+
+        /* ═══════════════════════════════════════════
+           ALERT BANNER
+        ═══════════════════════════════════════════ */
+        .alert-banner {
+            display: none;
+            padding: 0.7rem 1rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            margin-bottom: 1rem;
+            text-align: left;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .alert-banner.error {
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-start;
+            background: rgba(255, 71, 87, 0.12);
+            border: 1px solid rgba(255, 71, 87, 0.3);
+            color: var(--danger-hover);
+        }
+
+        .alert-banner.success {
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-start;
+            background: rgba(46, 213, 115, 0.1);
+            border: 1px solid rgba(46, 213, 115, 0.3);
+            color: var(--success);
+        }
+
+        /* ═══════════════════════════════════════════
+           FOOTER NOTE — same as .login-info
+        ═══════════════════════════════════════════ */
+        .login-info {
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .login-info a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        .login-info a:hover {
+            text-decoration: underline;
+        }
+
+        /* Switch link inside panels */
+        .switch-link {
+            display: block;
+            margin-top: 1.2rem;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .switch-link a {
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .switch-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* ═══════════════════════════════════════════
+           SITE FOOTER
+        ═══════════════════════════════════════════ */
+        .site-footer {
+            background: var(--bg-panel);
+            border-top: 1px solid #222;
+            padding: 1rem 2rem;
+            text-align: center;
+            font-size: 0.82rem;
+            color: #555;
+            flex-shrink: 0;
+        }
+
+        .site-footer a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        /* ═══════════════════════════════════════════
+           ANIMATIONS — same as styles.css
+        ═══════════════════════════════════════════ */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .fa-spin {
+            animation: spin 0.8s linear infinite;
+        }
+
+        @media (max-width: 500px) {
+            .login-container {
+                padding: 2rem 1.4rem;
+            }
+
+            .top-bar-brand h3 {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOP NAV BAR -->
+    <nav class="top-bar">
+        <div class="top-bar-brand">
+            <i class="fa-solid fa-robot"></i>
+            <h3>AI Assistant</h3>
+        </div>
+        <div class="top-bar-links">
+            <a href="admin.html"><i class="fa-solid fa-lock"></i> Admin</a>
+        </div>
+    </nav>
+
+    <!-- PAGE BODY -->
+    <div class="page-body">
+        <div class="login-container">
+
+            <!-- Logo — same structure as original index.html -->
+            <div class="logo">
+                <i class="fa-solid fa-robot"></i>
+                <h2>AI Assistant</h2>
+            </div>
+            <p class="subtitle" id="page-subtitle">Welcome. Please sign in or create an account.</p>
+
+            <!-- Global Alert -->
+            <div id="alert-banner" class="alert-banner" role="alert" aria-live="polite"></div>
+
+            <!-- TAB ROW: Sign In | Sign Up | Guest -->
+            <div class="tab-row" role="tablist">
+                <button class="tab-btn active" role="tab" aria-selected="true" id="tab-signin"
+                    onclick="switchTab('signin')">
+                    <i class="fa-solid fa-right-to-bracket"></i> Sign In
+                </button>
+                <button class="tab-btn" role="tab" aria-selected="false" id="tab-signup" onclick="switchTab('signup')">
+                    <i class="fa-solid fa-user-plus"></i> Sign Up
+                </button>
+                <button class="tab-btn" role="tab" aria-selected="false" id="tab-guest" onclick="switchTab('guest')">
+                    <i class="fa-solid fa-user-secret"></i> Guest
+                </button>
+            </div>
+
+            <!-- ══════════════════════════════
+                 TAB: SIGN IN
+            ══════════════════════════════ -->
+            <div class="tab-panel active" id="panel-signin">
+                <div class="login-options">
+
+                    <div class="form-group">
+                        <label for="signin-email">Email Address</label>
+                        <div class="input-wrap">
+                            <input type="email" id="signin-email" class="form-input" placeholder="you@example.com"
+                                autocomplete="email">
+                            <i class="fa-solid fa-envelope input-icon"></i>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signin-password">Password</label>
+                        <div class="input-wrap">
+                            <input type="password" id="signin-password" class="form-input"
+                                placeholder="Enter your password" autocomplete="current-password">
+                            <i class="fa-solid fa-lock input-icon"></i>
+                            <button class="pw-toggle" type="button" onclick="togglePw('signin-password','eye-si')"
+                                aria-label="Toggle password">
+                                <i class="fa-solid fa-eye" id="eye-si"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="text-align:right; margin-top:-0.6rem; margin-bottom:1rem;">
+                        <button type="button" id="btn-forgot" onclick="forgotPassword()" style="background:none; border:none; font-size:0.82rem; color:var(--gold);
+                                   cursor:pointer; font-family:'Outfit',sans-serif; padding:0;
+                                   transition:opacity 0.2s; font-weight:500;" onmouseover="this.style.opacity='0.75'"
+                            onmouseout="this.style.opacity='1'">
+                            <i class="fa-solid fa-key" style="font-size:0.75rem;"></i> Forgot password?
+                        </button>
+                    </div>
+
+                    <button class="btn btn-primary w-full" id="btn-signin" onclick="doSignIn()">
+                        <i class="fa-solid fa-right-to-bracket"></i> Sign In
+                    </button>
+
+                    <div class="divider">OR</div>
+
+                    <button class="btn-google" id="btn-google-si" onclick="doGoogleSignIn()">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="G"
+                            width="20" height="20">
+                        Continue with Google
+                    </button>
+
+                    <span class="switch-link">
+                        No account? <a href="#" onclick="switchTab('signup')">Create one free</a>
+                    </span>
+                </div>
+            </div>
+
+            <!-- ══════════════════════════════
+                 TAB: SIGN UP
+            ══════════════════════════════ -->
+            <div class="tab-panel" id="panel-signup">
+                <div class="login-options">
+
+                    <div class="form-group">
+                        <label for="signup-name">Full Name</label>
+                        <div class="input-wrap">
+                            <input type="text" id="signup-name" class="form-input" placeholder="e.g. Hanish Kumar"
+                                autocomplete="name">
+                            <i class="fa-solid fa-user input-icon"></i>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signup-email">Email Address</label>
+                        <div class="input-wrap">
+                            <input type="email" id="signup-email" class="form-input" placeholder="you@example.com"
+                                autocomplete="email">
+                            <i class="fa-solid fa-envelope input-icon"></i>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <div class="input-wrap">
+                            <input type="password" id="signup-password" class="form-input"
+                                placeholder="Min. 6 characters" autocomplete="new-password"
+                                oninput="checkStrength(this.value)">
+                            <i class="fa-solid fa-lock input-icon"></i>
+                            <button class="pw-toggle" type="button" onclick="togglePw('signup-password','eye-su')"
+                                aria-label="Toggle password">
+                                <i class="fa-solid fa-eye" id="eye-su"></i>
+                            </button>
+                        </div>
+                        <!-- Strength bar -->
+                        <div class="pw-strength">
+                            <div class="pw-strength-bar" id="pw-bar"></div>
+                        </div>
+                        <p class="pw-hint" id="pw-hint">Enter a password to check strength</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signup-confirm">Confirm Password</label>
+                        <div class="input-wrap">
+                            <input type="password" id="signup-confirm" class="form-input"
+                                placeholder="Re-enter password" autocomplete="new-password">
+                            <i class="fa-solid fa-lock input-icon"></i>
+                            <button class="pw-toggle" type="button" onclick="togglePw('signup-confirm','eye-sc')"
+                                aria-label="Toggle password">
+                                <i class="fa-solid fa-eye" id="eye-sc"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary w-full" id="btn-signup" onclick="doSignUp()">
+                        <i class="fa-solid fa-user-plus"></i> Create Account
+                    </button>
+
+                    <div class="divider">OR</div>
+
+                    <button class="btn-google" id="btn-google-su" onclick="doGoogleSignIn()">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="G"
+                            width="20" height="20">
+                        Continue with Google
+                    </button>
+
+                    <span class="switch-link">
+                        Already have an account? <a href="#" onclick="switchTab('signin')">Sign in</a>
+                    </span>
+                </div>
+            </div>
+
+            <!-- ══════════════════════════════
+                 TAB: GUEST
+            ══════════════════════════════ -->
+            <div class="tab-panel" id="panel-guest">
+                <div class="login-options">
+
+                    <p
+                        style="color:var(--text-secondary); font-size:0.93rem; margin-bottom:1.2rem; text-align:left; line-height:1.6;">
+                        Continue without an account. Chat history is <strong style="color:var(--text-primary)">not
+                            saved</strong> between sessions.
+                    </p>
+
+                    <div class="form-group">
+                        <label for="guest-nickname">Nickname <span
+                                style="color:#555; font-weight:400; text-transform:none;">(optional)</span></label>
+                        <div class="input-wrap">
+                            <input type="text" id="guest-nickname" class="form-input" placeholder="e.g. Hanish"
+                                maxlength="30">
+                            <i class="fa-solid fa-signature input-icon"></i>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-outline w-full" id="btn-guest" onclick="doGuestLogin()">
+                        <i class="fa-solid fa-user-secret"></i> Enter as Guest
+                    </button>
+
+                    <span class="switch-link">
+                        Want to save history? <a href="#" onclick="switchTab('signup')">Create a free account</a>
+                    </span>
+                </div>
+            </div>
+
+            <p class="login-info">
+                Guest: No history saved. &nbsp; Account: History auto-saves.<br>
+                <a href="#">Terms of Service</a>&nbsp;·&nbsp;<a href="#">Privacy Policy</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- SITE FOOTER -->
+    <footer class="site-footer">
+        Campus Buddy AI &copy; 2026 &nbsp;·&nbsp;
+        <a href="admin.html">Admin Dashboard</a>
+    </footer>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <script>
+        /* ══════════════════════════════════════════════
+           FIREBASE INIT
+        ══════════════════════════════════════════════ */
+        const firebaseConfig = {
+            apiKey: "AIzaSyBdsMHXo28wH9Y-bhsi-uK8CKJfXzSJVfQ",
+            authDomain: "chatbot-abcde.firebaseapp.com",
+            projectId: "chatbot-abcde",
+            storageBucket: "chatbot-abcde.firebasestorage.app",
+            messagingSenderId: "889150163311",
+            appId: "1:889150163311:web:5dc7d5191bba73d7e2009a",
+            measurementId: "G-K5WTS6EHEF",
+            databaseURL: "https://chatbot-abcde-default-rtdb.firebaseio.com/"
+        };
+
+        let auth = null;
+        let googleProvider = null;
+
+        try {
+            firebase.initializeApp(firebaseConfig);
+            auth = firebase.auth();
+            googleProvider = new firebase.auth.GoogleAuthProvider();
+        } catch (e) {
+            console.warn("Firebase init error:", e);
+        }
+
+        /* ══════════════════════════════════════════════
+           TAB SWITCHING
+        ══════════════════════════════════════════════ */
+        function switchTab(tab) {
+            ['signin', 'signup', 'guest'].forEach(t => {
+                document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+                document.getElementById('tab-' + t).setAttribute('aria-selected', t === tab);
+                document.getElementById('panel-' + t).classList.toggle('active', t === tab);
+            });
+            clearAlert();
+
+            const subtitles = {
+                signin: 'Welcome back. Sign in to your account.',
+                signup: 'Create your free Campus Buddy account.',
+                guest: 'Continue without an account.'
+            };
+            document.getElementById('page-subtitle').textContent = subtitles[tab];
+        }
+
+        /* ══════════════════════════════════════════════
+           ALERT HELPERS
+        ══════════════════════════════════════════════ */
+        function showAlert(msg, type = 'error') {
+            const el = document.getElementById('alert-banner');
+            const icon = type === 'error' ? 'circle-exclamation' : 'circle-check';
+            el.className = 'alert-banner ' + type;
+            el.innerHTML = `<i class="fa-solid fa-${icon}" style="flex-shrink:0;margin-top:2px"></i><span>${msg}</span>`;
+        }
+        function clearAlert() {
+            const el = document.getElementById('alert-banner');
+            el.className = 'alert-banner';
+            el.textContent = '';
+        }
+
+        /* ══════════════════════════════════════════════
+           PASSWORD VISIBILITY TOGGLE
+        ══════════════════════════════════════════════ */
+        function togglePw(inputId, eyeId) {
+            const inp = document.getElementById(inputId);
+            const icon = document.getElementById(eyeId);
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            icon.className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+        }
+
+        /* ══════════════════════════════════════════════
+           PASSWORD STRENGTH METER
+        ══════════════════════════════════════════════ */
+        function checkStrength(pw) {
+            const bar = document.getElementById('pw-bar');
+            const hint = document.getElementById('pw-hint');
+            if (!pw) {
+                bar.style.width = '0%'; hint.textContent = 'Enter a password to check strength';
+                hint.style.color = 'var(--text-secondary)'; return;
+            }
+            let score = 0;
+            if (pw.length >= 6) score++;
+            if (pw.length >= 10) score++;
+            if (/[A-Z]/.test(pw)) score++;
+            if (/[0-9]/.test(pw)) score++;
+            if (/[^A-Za-z0-9]/.test(pw)) score++;
+
+            const levels = [
+                { pct: '20%', color: '#ff4757', label: 'Very Weak' },
+                { pct: '40%', color: '#ff6b2b', label: 'Weak' },
+                { pct: '60%', color: '#ffa502', label: 'Fair' },
+                { pct: '80%', color: '#2ed573', label: 'Strong' },
+                { pct: '100%', color: '#00b894', label: 'Very Strong' }
+            ];
+            const lvl = levels[Math.min(score - 1, 4)] || levels[0];
+            bar.style.width = lvl.pct;
+            bar.style.background = lvl.color;
+            hint.textContent = lvl.label;
+            hint.style.color = lvl.color;
+        }
+
+        /* ══════════════════════════════════════════════
+           BUTTON LOADING STATE
+        ══════════════════════════════════════════════ */
+        function setLoading(btnId, loading) {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            if (loading) {
+                btn.disabled = true;
+                btn.dataset.orig = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Please wait...';
+            } else {
+                btn.disabled = false;
+                if (btn.dataset.orig) btn.innerHTML = btn.dataset.orig;
+            }
+        }
+
+        /* ══════════════════════════════════════════════
+           REDIRECT TO APP
+        ══════════════════════════════════════════════ */
+        function redirectToApp(loginType, username, profilePic) {
+            sessionStorage.setItem('cb_loginType', loginType);
+            sessionStorage.setItem('cb_username', username);
+            sessionStorage.setItem('cb_profilePic', profilePic || '');
+            window.location.href = 'index.html';
+        }
+
+        /* ══════════════════════════════════════════════
+           FIREBASE ERROR → FRIENDLY MESSAGE
+        ══════════════════════════════════════════════ */
+        function friendlyError(code) {
+            const map = {
+                // Sign-up errors
+                'auth/email-already-in-use': 'This email is already registered. <a href="#" onclick="switchTab(\'signin\')" style="color:var(--gold)">Sign in instead?</a>',
+                'auth/invalid-email': 'Please enter a valid email address.',
+                'auth/weak-password': 'Password must be at least 6 characters.',
+                // Sign-in errors
+                'auth/user-not-found': 'No account found with this email. <a href="#" onclick="switchTab(\'signup\')" style="color:var(--gold)">Create one?</a>',
+                'auth/wrong-password': 'Incorrect password. Please try again.',
+                'auth/invalid-credential': 'Incorrect email or password. Please try again.',
+                'auth/too-many-requests': 'Too many failed attempts. Please wait a few minutes and try again.',
+                'auth/user-disabled': 'This account has been disabled. Contact support.',
+                // Reset password errors
+                'auth/missing-email': 'Please enter your email address first.',
+                'auth/invalid-action-code': 'This reset link has expired. Please request a new one.',
+                // Network / general
+                'auth/network-request-failed': 'Network error. Please check your internet connection.',
+                'auth/internal-error': 'A server error occurred. Please try again.',
+                // Google
+                'auth/popup-closed-by-user': 'Google sign-in was cancelled.',
+                'auth/cancelled-popup-request': 'Google sign-in was cancelled.',
+                'auth/popup-blocked': 'Pop-up was blocked by your browser. Please allow pop-ups for this site.'
+            };
+            return map[code] || `An unexpected error occurred (${code}). Please try again.`;
+        }
+
+        /* ══════════════════════════════════════════════
+           SIGN UP (Create Account)
+        ══════════════════════════════════════════════ */
+        async function doSignUp() {
+            clearAlert();
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value;
+            const confirm = document.getElementById('signup-confirm').value;
+
+            // Client-side validation
+            if (!name) { showAlert('Please enter your full name.'); return; }
+            if (!email) { showAlert('Please enter your email address.'); return; }
+            if (!password) { showAlert('Please create a password.'); return; }
+            if (password.length < 6) { showAlert('Password must be at least 6 characters.'); return; }
+            if (password !== confirm) { showAlert('Passwords do not match.'); return; }
+
+            if (!auth) {
+                showAlert('Firebase not configured. Please check your setup.'); return;
+            }
+
+            setLoading('btn-signup', true);
+            try {
+                const result = await auth.createUserWithEmailAndPassword(email, password);
+                // Update Firebase display name
+                await result.user.updateProfile({ displayName: name });
+                showAlert(`🎉 Account created! Welcome, ${name}.`, 'success');
+                // Brief pause to show success, then redirect
+                setTimeout(() => {
+                    redirectToApp('account', name, result.user.photoURL || '');
+                }, 1200);
+            } catch (err) {
+                setLoading('btn-signup', false);
+                showAlert(friendlyError(err.code));
+            }
+        }
+
+        /* ══════════════════════════════════════════════
+           SIGN IN (Existing Account)
+        ══════════════════════════════════════════════ */
+        async function doSignIn() {
+            clearAlert();
+            const email = document.getElementById('signin-email').value.trim();
+            const password = document.getElementById('signin-password').value;
+
+            if (!email) { showAlert('Please enter your email address.'); return; }
+            if (!password) { showAlert('Please enter your password.'); return; }
+
+            if (!auth) {
+                showAlert('Firebase not configured. Please check your setup.'); return;
+            }
+
+            setLoading('btn-signin', true);
+            try {
+                const result = await auth.signInWithEmailAndPassword(email, password);
+                const user = result.user;
+                const name = user.displayName || email.split('@')[0];
+                redirectToApp('account', name, user.photoURL || '');
+            } catch (err) {
+                setLoading('btn-signin', false);
+                showAlert(friendlyError(err.code));
+            }
+        }
+
+        /* ══════════════════════════════════════════════
+           GOOGLE SIGN IN / SIGN UP
+        ══════════════════════════════════════════════ */
+        async function doGoogleSignIn() {
+            clearAlert();
+            if (!auth || !googleProvider) {
+                showAlert('Firebase not configured. Google login unavailable.');
+                return;
+            }
+            // Determine which Google button was clicked
+            const activeTab = document.querySelector('.tab-btn.active').id.replace('tab-', '');
+            const btnId = activeTab === 'signup' ? 'btn-google-su' : 'btn-google-si';
+            setLoading(btnId, true);
+            try {
+                const result = await auth.signInWithPopup(googleProvider);
+                const user = result.user;
+                redirectToApp('account', user.displayName || 'Google User', user.photoURL || '');
+            } catch (err) {
+                setLoading(btnId, false);
+                showAlert(friendlyError(err.code));
+            }
+        }
+
+        /* ══════════════════════════════════════════════
+           FORGOT PASSWORD
+        ══════════════════════════════════════════════ */
+        async function forgotPassword() {
+            clearAlert();
+
+            const email = document.getElementById('signin-email').value.trim();
+
+            // Validate email is filled in before anything else
+            if (!email) {
+                document.getElementById('signin-email').focus();
+                showAlert('Please enter your email address in the field above first.');
+                return;
+            }
+
+            // Basic email format check
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showAlert('Please enter a valid email address.');
+                return;
+            }
+
+            if (!auth) {
+                showAlert('Firebase is not initialised. Please refresh the page.');
+                return;
+            }
+
+            // Show loading state on the button
+            const btn = document.getElementById('btn-forgot');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Sending...';
+
+            try {
+                await auth.sendPasswordResetEmail(email);
+                // Always show success — Firebase Email Enumeration Protection means
+                // this resolves even for unregistered emails (security by design).
+                btn.innerHTML = origHtml;
+                btn.disabled = false;
+                showAlert(
+                    `<strong>Reset email sent!</strong> Check <em>${email}</em> for a link to reset your password. Also check your spam/junk folder.`,
+                    'success'
+                );
+            } catch (err) {
+                btn.innerHTML = origHtml;
+                btn.disabled = false;
+                // Map known reset-specific codes
+                const resetErrors = {
+                    'auth/invalid-email': 'Please enter a valid email address.',
+                    'auth/missing-email': 'Please enter your email address first.',
+                    'auth/too-many-requests': 'Too many requests. Please wait a moment and try again.',
+                    'auth/network-request-failed': 'Network error. Check your internet connection.',
+                    'auth/user-not-found': 'No account is registered with this email.'
+                };
+                showAlert(resetErrors[err.code] || `Reset failed: ${err.message}`);
+            }
+        }
+
+        /* ══════════════════════════════════════════════
+           GUEST LOGIN
+        ══════════════════════════════════════════════ */
+        function doGuestLogin() {
+            clearAlert();
+            const nickname = document.getElementById('guest-nickname').value.trim() || 'Guest';
+            setLoading('btn-guest', true);
+            setTimeout(() => {
+                setLoading('btn-guest', false);
+                redirectToApp('guest', nickname, '');
+            }, 400);
+        }
+
+        /* ══════════════════════════════════════════════
+           KEYBOARD SHORTCUTS
+        ══════════════════════════════════════════════ */
+        document.getElementById('signin-email').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('signin-password').focus(); });
+        document.getElementById('signin-password').addEventListener('keydown', e => { if (e.key === 'Enter') doSignIn(); });
+        document.getElementById('signup-name').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('signup-email').focus(); });
+        document.getElementById('signup-email').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('signup-password').focus(); });
+        document.getElementById('signup-password').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('signup-confirm').focus(); });
+        document.getElementById('signup-confirm').addEventListener('keydown', e => { if (e.key === 'Enter') doSignUp(); });
+        document.getElementById('guest-nickname').addEventListener('keydown', e => { if (e.key === 'Enter') doGuestLogin(); });
+    </script>
+</body>
+
+</html>

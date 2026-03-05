@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Buddy AI – Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Fonts for premium typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        // Guard: if not logged in, send straight to login.html
+        (function () {
+            const loginType = sessionStorage.getItem('cb_loginType');
+            const username = sessionStorage.getItem('cb_username');
+            if (!loginType || !username) {
+                window.location.replace('login.html');
+            }
+        })();
+    </script>
+</head>
+
+<body>
+
+    <!-- Main Application Screen (only screen now — login is handled by login.html) -->
+    <div id="main-screen" class="screen active">
+        <!-- Sidebar Overlay (Mobile) -->
+        <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-robot" style="color: var(--gold); font-size: 2rem;"></i>
+                <h3 style="font-size: 1.3rem; font-weight: 500;">Campus Buddy</h3>
+            </div>
+            <nav class="feature-nav">
+                <button class="nav-item active" data-feature="chat"><i class="fa-regular fa-comment"></i> <span
+                        class="nav-text">Chat</span></button>
+                <button class="nav-item" data-feature="schedule"><i class="fa-regular fa-calendar-alt"></i> <span
+                        class="nav-text">Schedule Gen</span></button>
+                <button class="nav-item" data-feature="calculator"><i class="fa-solid fa-calculator"></i> <span
+                        class="nav-text">Synthetic Calci</span></button>
+                <button class="nav-item" data-feature="ebooks"><i class="fa-solid fa-book-open"></i> <span
+                        class="nav-text">E-Books</span></button>
+                <button class="nav-item" data-feature="resume"><i class="fa-regular fa-file-lines"></i> <span
+                        class="nav-text">Resume Builder</span></button>
+                <button class="nav-item" data-feature="programs"><i class="fa-solid fa-laptop-code"></i> <span
+                        class="nav-text">Programs</span></button>
+                <button class="nav-item" data-feature="jobs"><i class="fa-solid fa-briefcase"></i> <span
+                        class="nav-text">Job Notifications</span></button>
+                <button class="nav-item" data-feature="campus"><i class="fa-solid fa-university"></i> <span
+                        class="nav-text">Campus</span></button>
+                <button class="nav-item" data-feature="motivational"><i class="fa-solid fa-hand-sparkles"></i> <span
+                        class="nav-text">Motivate Buddy</span></button>
+                <button class="nav-item" data-feature="imagegen"><i class="fa-solid fa-image"></i> <span
+                        class="nav-text">Image Gen</span></button>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn btn-outline small w-full" style="border-radius: 24px;" onclick="logout()"><i
+                        class="fa-solid fa-sign-out-alt"></i>
+                    Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="left-header" style="display: flex; align-items: center; gap: 1rem;">
+                    <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+                    <h2 id="current-feature-title" style="font-weight: 500; font-size: 1.5rem; letter-spacing: -0.5px;">
+                        Chat</h2>
+                </div>
+                <div class="right-header" style="display: flex; align-items: center; gap: 15px;">
+                    <div class="language-selector">
+                        <label for="lang-select" class="lang-label">PREFERRED LANGUAGE</label>
+                        <select id="lang-select" onchange="changeLanguage()">
+                            <option value="en">ENGLISH</option>
+                            <option value="te">TELUGU</option>
+                            <option value="hi">HINDI</option>
+                            <option value="ta">TAMIL</option>
+                            <option value="ml">MALAYALAM</option>
+                            <option value="kn">KANNADA</option>
+                        </select>
+                    </div>
+
+                    <!-- Speaker Toggle Button -->
+                    <div class="speaker-toggle-wrap" title="Toggle Text-to-Speech">
+                        <button id="btn-speaker" class="btn-speaker" onclick="toggleSpeaker()"
+                            aria-label="Toggle Speaker">
+                            <i class="fa-solid fa-volume-xmark" id="speaker-icon"></i>
+                            <span id="speaker-label">OFF</span>
+                        </button>
+                    </div>
+
+                    <img id="user-profile-dp" src="" alt="User DP"
+                        style="width: 40px; height: 40px; border-radius: 50%; display: none; object-fit: cover; border: 2px solid var(--gold);">
+                </div>
+            </header>
+
+            <!-- Feature Workspaces -->
+            <div class="feature-workspace">
+
+                <!-- Chat / Universal Chat Interface -->
+                <div id="workspace-chat-ui" class="workspace active">
+                    <div class="workspace-toolbar">
+                        <button class="btn btn-icon btn-danger" onclick="clearCurrentChat()"><i
+                                class="fa-solid fa-trash-can"></i> Clear Chat</button>
+                        <button class="btn btn-icon btn-primary" id="btn-new-chat" onclick="newChatSession()"><i
+                                class="fa-solid fa-plus"></i> New Chat</button>
+                    </div>
+
+                    <div class="chat-history" id="chat-history-container">
+                        <!-- Chat bubbles go here -->
+                        <div class="welcome-msg" style="font-style: normal; font-size: 1.2rem; margin-top: 3rem;">How
+                            can I help you today?</div>
+                    </div>
+
+                    <!-- Input Area -->
+                    <div class="input-area">
+                        <div id="dynamic-inputs" class="dynamic-inputs"></div>
+
+                        <div class="input-box-wrapper">
+                            <button class="btn-upload" id="btn-upload-file"
+                                onclick="document.getElementById('file-upload').click()">
+                                <i class="fa-solid fa-paperclip"></i>
+                            </button>
+                            <input type="file" id="file-upload" hidden
+                                accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg">
+                            <textarea id="main-input" placeholder="Type your message..."></textarea>
+                            <!-- 🎙️ Mic Button (Speech-to-Text) -->
+                            <button class="btn-mic" id="btn-mic" onclick="toggleMic()" title="Click to speak">
+                                <i class="fa-solid fa-microphone" id="mic-icon"></i>
+                            </button>
+                            <button class="btn-send" onclick="sendMessage()"><i
+                                    class="fa-solid fa-paper-plane"></i></button>
+                        </div>
+                        <div class="file-preview" id="file-preview"></div>
+                        <!-- Mic Status Bar -->
+                        <div class="mic-status-bar" id="mic-status-bar">
+                            <span class="mic-dot"></span>
+                            <span id="mic-status-text">Listening... speak now</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Workspaces for Non-Chat Features (e.g., E-Books, Campus, Jobs) -->
+                <div id="workspace-custom" class="workspace">
+                    <div id="custom-content-container"></div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+    <!-- math.js — full-precision math engine (matrices, equations, big numbers, complex) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.2/math.min.js"></script>
+
+    <!-- Main App Script -->
+    <script src="script.js"></script>
+</body>
+
+</html>
